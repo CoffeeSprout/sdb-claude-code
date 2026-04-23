@@ -1,0 +1,171 @@
+openapi: 3.1.0
+info:
+  title: Slim Schakelen — Prices API
+  version: 0.1.0
+  description: |
+    Day-ahead electricity and gas prices for a single Dutch calendar date,
+    sourced from EnergyZero and normalised to include BTW (Dutch VAT, 21%)
+    with timestamps carrying the active CET/CEST offset.
+servers:
+  - url: http://localhost:8080
+    description: Quarkus dev mode default
+paths:
+  /prices:
+    get:
+      operationId: getPrices
+      summary: Get day-ahead prices for a single calendar day.
+      parameters:
+        - in: query
+          name: date
+          required: true
+          description: Dutch calendar date (Europe/Amsterdam) in `YYYY-MM-DD` format.
+          schema:
+            type: string
+            format: date
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+          examples:
+            yesterday:
+              value: "2026-04-21"
+            demoDate:
+              value: "2026-04-23"
+        - in: query
+          name: usageType
+          required: true
+          description: Which energy type to price. Case-insensitive.
+          schema:
+            type: string
+            enum: [electricity, gas]
+      responses:
+        "200":
+          description: Prices for the requested day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PricesResponse'
+              examples:
+                electricityFull:
+                  summary: Fully published electricity day (24 hourly slots)
+                  value:
+                    prices:
+                      - start: "2026-04-21T00:00:00+02:00"
+                        end:   "2026-04-21T01:00:00+02:00"
+                        pricePerKwh: 0.13
+                      - start: "2026-04-21T01:00:00+02:00"
+                        end:   "2026-04-21T02:00:00+02:00"
+                        pricePerKwh: 0.13
+                    partial: false
+                electricityPartial:
+                  summary: Current day during EnergyZero 06:00–10:00 gap
+                  value:
+                    prices:
+                      - start: "2026-04-22T00:00:00+02:00"
+                        end:   "2026-04-22T01:00:00+02:00"
+                        pricePerKwh: 0.14
+                      - start: "2026-04-22T10:00:00+02:00"
+                        end:   "2026-04-22T11:00:00+02:00"
+                        pricePerKwh: 0.09
+                    partial: true
+                gasFull:
+                  summary: Fully published gas day (24 hourly slots, €/m³)
+                  value:
+                    prices:
+                      - start: "2026-04-21T00:00:00+02:00"
+                        end:   "2026-04-21T01:00:00+02:00"
+                        pricePerM3: 0.58
+                    partial: false
+        "400":
+          description: Invalid or missing query parameter.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missing:
+                  value: { error: missing_parameter, message: "Required query parameter 'date' is missing" }
+                invalidDate:
+                  value: { error: invalid_date, message: "date must be in YYYY-MM-DD format" }
+                invalidUsage:
+                  value: { error: invalid_usage_type, message: "usageType must be 'electricity' or 'gas'" }
+        "404":
+          description: Requested date is outside the upstream's publication horizon (future beyond day-ahead or past beyond upstream availability).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                { error: horizon_exceeded, message: "No prices available for 2026-05-10" }
+        "502":
+          description: EnergyZero upstream was unreachable, timed out, returned 5xx, or returned malformed data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                { error: upstream_unavailable, message: "EnergyZero upstream did not respond in time" }
+components:
+  schemas:
+    PricesResponse:
+      type: object
+      required: [prices, partial]
+      properties:
+        prices:
+          type: array
+          description: Slots sorted ascending by start. Missing slots are omitted, never filled with nulls or zeros.
+          items:
+            $ref: '#/components/schemas/PriceSlot'
+        partial:
+          type: boolean
+          description: True if fewer slots were received than expected for the requested Dutch calendar day.
+    PriceSlot:
+      oneOf:
+        - $ref: '#/components/schemas/ElectricitySlot'
+        - $ref: '#/components/schemas/GasSlot'
+    ElectricitySlot:
+      type: object
+      required: [start, end, pricePerKwh]
+      properties:
+        start:
+          type: string
+          format: date-time
+          description: Slot start (inclusive), ISO 8601 with CET/CEST offset.
+          example: "2026-04-21T00:00:00+02:00"
+        end:
+          type: string
+          format: date-time
+          description: Slot end (exclusive), ISO 8601 with CET/CEST offset.
+          example: "2026-04-21T01:00:00+02:00"
+        pricePerKwh:
+          type: number
+          description: Price per kWh in euro, including 21% BTW. May be zero or negative.
+          example: 0.13
+    GasSlot:
+      type: object
+      required: [start, end, pricePerM3]
+      properties:
+        start:
+          type: string
+          format: date-time
+          example: "2026-04-21T00:00:00+02:00"
+        end:
+          type: string
+          format: date-time
+          example: "2026-04-21T01:00:00+02:00"
+        pricePerM3:
+          type: number
+          description: Price per m³ in euro, including 21% BTW.
+          example: 0.58
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          enum:
+            - missing_parameter
+            - invalid_date
+            - invalid_usage_type
+            - horizon_exceeded
+            - upstream_unavailable
+        message:
+          type: string
+          description: Human-readable explanation, safe to surface to a developer but not localised.

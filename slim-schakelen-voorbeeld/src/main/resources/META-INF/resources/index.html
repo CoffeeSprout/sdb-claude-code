@@ -1,0 +1,1281 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Slim Schakelen — wanneer draai je 'm het goedkoopst?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* Noordelijke nacht — zwart-blauw met electric mint */
+    --bg-0: #05070C;       /* deepest */
+    --bg-1: #080B14;       /* page */
+    --bg-2: #0C111C;       /* card */
+    --bg-3: #111827;       /* raised */
+    --line: #1B2436;
+    --line-2: #243047;
+    --muted: #6A7590;
+    --muted-2: #8A94AD;
+    --fg: #E6ECF6;
+    --fg-dim: #B9C2D4;
+    --mint: #5EEAD4;
+    --mint-2: #2EE8B6;
+    --mint-glow: rgba(94, 234, 212, 0.35);
+    --warn: #F5B547;
+    --hot: #FF6A55;       /* duur */
+    --warm: #FFA56A;      /* mid-duur */
+    --cool: #7AD2F5;      /* mid-goedkoop */
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    font-family: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg-1);
+    color: var(--fg);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01", "cv11";
+    line-height: 1.5;
+    background-image:
+      radial-gradient(1200px 600px at 85% -10%, rgba(94, 234, 212, 0.06), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(40, 80, 160, 0.10), transparent 60%),
+      radial-gradient(1400px 800px at 50% 110%, rgba(94, 234, 212, 0.03), transparent 60%);
+    background-attachment: fixed;
+  }
+  .mono { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-feature-settings: "zero", "ss01"; }
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 56px 28px 96px;
+  }
+  /* ---------- Top bar ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 56px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #0F1A2C 0%, #060A14 100%);
+    border: 1px solid var(--line-2);
+    position: relative;
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 0 1px rgba(94,234,212,0.06), 0 0 24px rgba(94,234,212,0.08);
+  }
+  .brand-mark svg { display: block; }
+  .now-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px 6px 10px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 12.5px;
+    color: var(--fg-dim);
+  }
+  .now-chip .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 0 4px rgba(94,234,212,0.12);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(94,234,212,0.12); }
+    50%      { box-shadow: 0 0 0 7px rgba(94,234,212,0.02); }
+  }
+  .now-chip .price { color: var(--fg); font-weight: 500; }
+
+  /* ---------- Hero ---------- */
+  .hero { margin-bottom: 36px; }
+  .hero h1 {
+    font-size: clamp(44px, 6vw, 68px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    margin: 0 0 14px;
+    font-weight: 600;
+  }
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(92deg, var(--mint) 0%, #9AF5DE 55%, var(--mint-2) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p {
+    font-size: 18px;
+    color: var(--fg-dim);
+    max-width: 620px;
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  /* ---------- Cards ---------- */
+  .card {
+    background: linear-gradient(180deg, rgba(18,26,42,0.9) 0%, rgba(12,17,28,0.9) 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.02) inset, 0 30px 60px -30px rgba(0,0,0,0.6);
+    backdrop-filter: blur(6px);
+  }
+  .card + .card { margin-top: 20px; }
+  .card-inner { padding: 26px 28px; }
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+  .card-head h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted-2);
+    font-weight: 500;
+    margin: 0;
+  }
+  .card-head .sub {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* ---------- Preset chips ---------- */
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0,1fr));
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .preset {
+    appearance: none;
+    cursor: pointer;
+    background: var(--bg-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 14px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--fg-dim);
+    transition: all .18s ease;
+    text-align: center;
+    min-height: 92px;
+    position: relative;
+  }
+  .preset:hover { border-color: var(--line-2); color: var(--fg); transform: translateY(-1px); }
+  .preset.active {
+    border-color: rgba(94,234,212,0.55);
+    background: linear-gradient(180deg, rgba(94,234,212,0.08), rgba(94,234,212,0.02));
+    color: var(--fg);
+    box-shadow: 0 0 0 3px rgba(94,234,212,0.08);
+  }
+  .preset.active::after {
+    content: "";
+    position: absolute; inset: auto 10px 8px auto;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--mint); box-shadow: 0 0 10px var(--mint);
+  }
+  .preset .icon {
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    color: var(--fg-dim);
+  }
+  .preset.active .icon { color: var(--mint); }
+  .preset .label { font-size: 12.5px; font-weight: 500; letter-spacing: -0.005em; }
+  .preset .hrs { font-size: 10.5px; color: var(--muted); }
+
+  /* ---------- Inputs ---------- */
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .field {
+    background: var(--bg-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color .15s ease;
+  }
+  .field:focus-within { border-color: rgba(94,234,212,0.5); box-shadow: 0 0 0 3px rgba(94,234,212,0.07); }
+  .field label {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted-2);
+    font-weight: 500;
+  }
+  .field .row { display: flex; align-items: center; gap: 6px; }
+  .field input {
+    background: transparent;
+    border: 0;
+    outline: 0;
+    color: var(--fg);
+    font-family: 'Geist Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    width: 100%;
+    padding: 2px 0;
+    letter-spacing: -0.01em;
+  }
+  .field input::-webkit-calendar-picker-indicator {
+    filter: invert(1) brightness(0.7) hue-rotate(120deg);
+    opacity: 0.7;
+    cursor: pointer;
+  }
+  .field .hint { font-size: 11.5px; color: var(--muted); }
+  .stepper {
+    display: flex; align-items: center; gap: 0;
+    background: var(--bg-2); border: 1px solid var(--line); border-radius: 7px;
+    overflow: hidden;
+  }
+  .stepper button {
+    background: transparent; border: 0; color: var(--fg-dim);
+    width: 26px; height: 26px; cursor: pointer; font-size: 16px;
+    display: grid; place-items: center;
+  }
+  .stepper button:hover { background: var(--bg-3); color: var(--fg); }
+
+  /* ---------- Source toggle ---------- */
+  .source {
+    display: flex;
+    background: var(--bg-3);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px;
+    width: fit-content;
+    margin-bottom: 22px;
+    position: relative;
+  }
+  .source button {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: var(--muted-2);
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+    transition: color .2s ease;
+    font-family: inherit;
+  }
+  .source button.active { color: #05151A; }
+  .source button[disabled] { color: var(--muted); cursor: not-allowed; opacity: 0.75; }
+  .source button[disabled] .soon {
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: var(--line-2);
+    color: var(--fg-dim);
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 2px;
+  }
+  .source .slider {
+    position: absolute;
+    top: 4px; left: 4px;
+    height: calc(100% - 8px);
+    background: var(--mint);
+    border-radius: 999px;
+    transition: transform .25s cubic-bezier(.5,.1,.25,1), width .25s ease;
+    box-shadow: 0 0 20px rgba(94,234,212,0.35);
+  }
+
+  /* ---------- Submit ---------- */
+  .submit {
+    appearance: none;
+    cursor: pointer;
+    width: 100%;
+    border: 0;
+    background: linear-gradient(180deg, var(--mint) 0%, var(--mint-2) 100%);
+    color: #03191A;
+    font-weight: 600;
+    font-size: 15.5px;
+    padding: 16px 22px;
+    border-radius: 12px;
+    letter-spacing: -0.005em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: inherit;
+    transition: transform .1s ease, box-shadow .2s ease, filter .15s ease;
+    box-shadow:
+      0 0 0 1px rgba(94,234,212,0.4),
+      0 10px 30px -10px rgba(94,234,212,0.55),
+      inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+  .submit:hover { filter: brightness(1.05); box-shadow: 0 0 0 1px rgba(94,234,212,0.55), 0 14px 36px -10px rgba(94,234,212,0.7), inset 0 1px 0 rgba(255,255,255,0.45); }
+  .submit:active { transform: translateY(1px); }
+
+  /* ---------- Result ---------- */
+  .result-card { overflow: hidden; position: relative; }
+  .result-card.hidden { display: none; }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 0;
+  }
+  .result-cell {
+    padding: 26px 28px;
+    border-right: 1px solid var(--line);
+  }
+  .result-cell:last-child { border-right: 0; }
+  .result-cell .caption {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted-2);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .window-time {
+    font-family: 'Geist Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+    line-height: 1.15;
+  }
+  .window-time .sep {
+    color: var(--muted);
+    margin: 0 6px;
+  }
+  .window-human {
+    margin-top: 8px;
+    font-size: 13.5px;
+    color: var(--fg-dim);
+  }
+  .avg-price {
+    font-family: 'Geist Mono', monospace;
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .avg-price .unit { color: var(--muted); font-size: 14px; margin-left: 4px; }
+  .savings {
+    font-family: 'Geist Mono', monospace;
+    font-size: 44px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    color: var(--mint);
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(94,234,212,0.2);
+  }
+  .savings-sub {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--muted-2);
+    line-height: 1.5;
+  }
+  .savings-sub b { color: var(--fg-dim); font-weight: 500; }
+
+  /* ---------- Chart ---------- */
+  .chart-card .card-inner { padding: 22px 24px 20px; }
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .chart-svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .y-grid line { stroke: var(--line); stroke-dasharray: 2 3; opacity: 0.6; }
+  .axis-label { fill: var(--muted); font-family: 'Geist Mono', monospace; font-size: 10.5px; }
+  .bar { transition: opacity .2s ease; cursor: pointer; }
+  .bar:hover { filter: brightness(1.15); }
+  .window-overlay {
+    fill: rgba(94,234,212,0.12);
+    stroke: rgba(94,234,212,0.6);
+    stroke-width: 1;
+    transition: all .5s cubic-bezier(.7,.05,.2,1);
+    pointer-events: none;
+  }
+  .window-bracket {
+    fill: none;
+    stroke: var(--mint);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    transition: all .5s cubic-bezier(.7,.05,.2,1);
+    pointer-events: none;
+  }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    transform: translate(-50%, -100%);
+    background: var(--bg-3);
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 11.5px;
+    color: var(--fg);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .12s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    z-index: 5;
+  }
+  .tooltip.show { opacity: 1; }
+  .tooltip .t-label { color: var(--muted-2); font-size: 10.5px; margin-bottom: 2px; }
+  .tooltip .t-slots { color: var(--muted); font-size: 10px; margin-top: 4px; line-height: 1.5; }
+  .chart-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    font-size: 11.5px;
+    color: var(--muted-2);
+    font-family: 'Geist Mono', monospace;
+  }
+  .legend-grad {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .legend-bar {
+    width: 120px; height: 6px; border-radius: 3px;
+    background: linear-gradient(90deg, var(--mint) 0%, var(--cool) 40%, var(--warm) 70%, var(--hot) 100%);
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 18px;
+    font-size: 12px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  footer .sources { color: var(--muted-2); }
+  footer a { color: var(--fg-dim); text-decoration: none; border-bottom: 1px solid var(--line-2); }
+  footer a:hover { color: var(--mint); border-color: var(--mint); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 720px) {
+    .page { padding: 28px 18px 72px; }
+    .topbar { margin-bottom: 36px; }
+    .hero h1 { font-size: 40px; }
+    .presets { grid-template-columns: repeat(2, 1fr); }
+    .fields { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: 1fr; }
+    .result-cell { border-right: 0; border-bottom: 1px solid var(--line); }
+    .result-cell:last-child { border-bottom: 0; }
+    .card-inner { padding: 22px 20px; }
+    .window-time { font-size: 18px; }
+    .savings { font-size: 36px; }
+    .avg-price { font-size: 24px; }
+  }
+
+  /* ---------- Animation ---------- */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal { animation: fadeUp .45s ease both; }
+  @keyframes barGrow {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+  .bar {
+    transform-origin: bottom;
+    animation: barGrow .5s cubic-bezier(.3,.7,.3,1) both;
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M7.5 1.25L2.5 8h3.5L5 12.75 10.5 6h-3.5L7.5 1.25z" fill="#5EEAD4" stroke="#5EEAD4" stroke-width="0.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span>Slim Schakelen</span>
+      </div>
+      <div class="now-chip" title="Huidige dynamische stroomprijs">
+        <span class="dot"></span>
+        <span>nu</span>
+        <span class="price mono" id="now-price">€ 0.1847</span>
+      </div>
+    </div>
+
+    <div class="hero">
+      <h1>Wanneer draai je <em>'m het goedkoopst?</em></h1>
+      <p>Vul in hoe lang je apparaat moet draaien en wanneer het klaar moet zijn. We zoeken het goedkoopste aaneengesloten venster op basis van dynamische stroomprijzen.</p>
+    </div>
+
+    <!-- ───────────── CONTROL CARD ───────────── -->
+    <form class="card" id="control-form" onsubmit="return false;">
+      <div class="card-inner">
+        <div class="card-head">
+          <h2>Apparaat</h2>
+          <span class="sub">Optioneel — kies voor snelle invul</span>
+        </div>
+
+        <div class="presets" id="presets">
+          <button type="button" class="preset" data-hours="2.5">
+            <div class="icon">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="4" width="18" height="20" rx="2.5"/>
+                <circle cx="14" cy="15" r="5"/>
+                <circle cx="14" cy="15" r="2"/>
+                <circle cx="9" cy="8" r="0.8" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="label">Wasmachine</div>
+            <div class="hrs mono">~2.5u</div>
+          </button>
+          <button type="button" class="preset" data-hours="1.5">
+            <div class="icon">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="4" width="18" height="20" rx="2.5"/>
+                <circle cx="14" cy="15" r="5"/>
+                <path d="M11 15 Q14 12 17 15 T23 15" opacity=".7"/>
+                <circle cx="19" cy="8" r="0.8" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="label">Droger</div>
+            <div class="hrs mono">~1.5u</div>
+          </button>
+          <button type="button" class="preset" data-hours="2">
+            <div class="icon">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="5" width="20" height="18" rx="2"/>
+                <line x1="4" y1="10" x2="24" y2="10"/>
+                <path d="M9 15 l3 3 M14 15 v3 M19 15 l-3 3" opacity=".7"/>
+              </svg>
+            </div>
+            <div class="label">Vaatwasser</div>
+            <div class="hrs mono">~2u</div>
+          </button>
+          <button type="button" class="preset active" data-hours="3">
+            <div class="icon">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 18 v-6 a2 2 0 0 1 2-2 h2 l2-4 h6 l2 4 h2 a2 2 0 0 1 2 2 v6"/>
+                <circle cx="9" cy="18" r="2.5"/>
+                <circle cx="19" cy="18" r="2.5"/>
+                <path d="M20 13 l2 -1 M20 11 l1.5 -2" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+            </div>
+            <div class="label">EV</div>
+            <div class="hrs mono">~3u</div>
+          </button>
+          <button type="button" class="preset" data-hours="5">
+            <div class="icon">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="8" width="20" height="14" rx="2"/>
+                <circle cx="10" cy="15" r="3"/>
+                <circle cx="10" cy="15" r="1" fill="currentColor"/>
+                <path d="M17 13 v4 M20 12 v6" stroke-linecap="round"/>
+                <path d="M9 5 q1 -2 3 0 t3 0" stroke-linecap="round" opacity=".7"/>
+              </svg>
+            </div>
+            <div class="label">Warmtepomp</div>
+            <div class="hrs mono">~5u</div>
+          </button>
+        </div>
+
+        <div class="source" id="source-toggle">
+          <div class="slider" id="source-slider"></div>
+          <button type="button" class="active" data-source="stroom">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M8 1L2.5 8h3.5L5.5 13 11 6H7.5L8 1z"/></svg>
+            Stroom
+          </button>
+          <button type="button" disabled data-source="gas">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 1 Q3 5 3 8 a4 4 0 0 0 8 0 Q10 6 7 1z M5.5 9 Q6 7 7 7 Q8 9 7.5 11"/></svg>
+            Gas
+            <span class="soon">Binnenkort</span>
+          </button>
+        </div>
+
+        <div class="card-head">
+          <h2>Parameters</h2>
+        </div>
+
+        <div class="fields">
+          <div class="field">
+            <label for="duration">Duur</label>
+            <div class="row">
+              <input type="number" id="duration" value="3" step="0.25" min="0.25" max="24" />
+              <span class="mono" style="color: var(--muted);">uur</span>
+              <div class="stepper" style="margin-left: auto;">
+                <button type="button" id="dur-minus" aria-label="minder">−</button>
+                <button type="button" id="dur-plus" aria-label="meer">+</button>
+              </div>
+            </div>
+            <span class="hint">Stappen van 15 min</span>
+          </div>
+          <div class="field">
+            <label for="deadline">Uiterlijk klaar</label>
+            <div class="row">
+              <input type="datetime-local" id="deadline" />
+            </div>
+            <span class="hint" id="deadline-human">Morgen 07:00</span>
+          </div>
+        </div>
+
+        <button type="submit" class="submit" id="submit-btn">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="7" cy="7" r="5"/>
+            <path d="m14 14-3.5-3.5"/>
+          </svg>
+          Vind goedkoopste venster
+        </button>
+      </div>
+    </form>
+
+    <!-- ───────────── RESULT CARD ───────────── -->
+    <div class="card result-card hidden" id="result-card">
+      <div class="result-grid">
+        <div class="result-cell">
+          <div class="caption">Goedkoopste venster</div>
+          <div class="window-time mono">
+            <span id="r-start">—</span>
+            <span class="sep">→</span>
+            <span id="r-end">—</span>
+          </div>
+          <div class="window-human" id="r-human">—</div>
+        </div>
+        <div class="result-cell">
+          <div class="caption">Gemiddelde prijs</div>
+          <div class="avg-price mono">
+            € <span id="r-avg">0.0000</span>
+            <span class="unit">/kWh</span>
+          </div>
+          <div class="window-human" id="r-kwh-note">Over de hele duur</div>
+        </div>
+        <div class="result-cell">
+          <div class="caption">Besparing vs. duurste</div>
+          <div class="savings mono" id="r-savings">−0%</div>
+          <div class="savings-sub" id="r-savings-sub">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────────── CHART CARD ───────────── -->
+    <div class="card chart-card hidden" id="chart-card">
+      <div class="card-inner">
+        <div class="card-head">
+          <h2>Prijsverloop</h2>
+          <span class="sub mono" id="chart-range">—</span>
+        </div>
+        <div class="chart-wrap" id="chart-wrap">
+          <svg class="chart-svg" id="chart-svg" viewBox="0 0 900 260" preserveAspectRatio="none"></svg>
+          <div class="tooltip" id="tooltip"></div>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-grad">
+            <span>goedkoop</span>
+            <span class="legend-bar"></span>
+            <span>duur</span>
+          </div>
+          <div id="chart-hint">Hover voor kwartierdetail · groen venster = gekozen moment</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="sources">
+        Prijsdata: <a href="#" onclick="return false;">EPEX Spot NL</a> via <a href="#" onclick="return false;">EnergyZero</a>. Tarieven incl. energiebelasting &amp; BTW.
+      </div>
+      <div class="mono">v0.3 · NL</div>
+    </footer>
+  </div>
+
+<script>
+/* ───────────────────────────────────────────────
+   Slim Schakelen — logic
+   ─────────────────────────────────────────────── */
+(function(){
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+  /* ---------- Date helpers ---------- */
+  const pad = n => String(n).padStart(2,'0');
+  function toLocalInputValue(d){
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function parseLocalInput(v){
+    // v: "YYYY-MM-DDTHH:MM"
+    const [date,time] = v.split('T');
+    const [y,m,d] = date.split('-').map(Number);
+    const [hh,mm] = time.split(':').map(Number);
+    return new Date(y, m-1, d, hh, mm, 0, 0);
+  }
+  function fmtTime(d){ return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+  function fmtDateShort(d){
+    const months = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+    return `${d.getDate()} ${months[d.getMonth()]}`;
+  }
+
+  /* Relative day phrase in Dutch */
+  function relDayPhrase(startDate, endDate){
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const tmr = new Date(today.getTime() + 86400000);
+    const dayAfter = new Date(today.getTime() + 2*86400000);
+
+    const startDay = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+    const endDay = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+
+    const startHour = startDate.getHours();
+    const eveningStart = (startDay.getTime() === today.getTime() && startHour >= 18);
+    const nightCrosses = (endDay.getTime() > startDay.getTime());
+
+    let phrase;
+    if (startDay.getTime() === today.getTime()) {
+      if (startHour < 6) phrase = 'vannacht';
+      else if (startHour < 12) phrase = 'vanochtend';
+      else if (startHour < 18) phrase = 'vanmiddag';
+      else phrase = 'vanavond';
+    } else if (startDay.getTime() === tmr.getTime()) {
+      if (startHour < 6) phrase = 'komende nacht';
+      else if (startHour < 12) phrase = 'morgenochtend';
+      else if (startHour < 18) phrase = 'morgenmiddag';
+      else phrase = 'morgenavond';
+    } else if (startDay.getTime() === dayAfter.getTime()) {
+      phrase = 'overmorgen';
+    } else {
+      phrase = fmtDateShort(startDate);
+    }
+
+    const startStr = fmtTime(startDate);
+    const endStr = fmtTime(endDate);
+
+    if (nightCrosses) {
+      return `${phrase} ${startStr} t/m ${endStr}`;
+    }
+    return `${phrase} van ${startStr} tot ${endStr}`;
+  }
+
+  /* ---------- Backend API ---------- */
+  function dateKey(d){
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+
+  async function fetchPricesForDate(d){
+    const resp = await fetch(`/prices?date=${dateKey(d)}&usageType=electricity`);
+    if (!resp.ok) throw new Error(`prices ${dateKey(d)} → HTTP ${resp.status}`);
+    const body = await resp.json();
+    return (body.prices || []).map(p => ({
+      start: new Date(p.start),
+      end:   new Date(p.end),
+      price: Number(p.pricePerKwh)
+    }));
+  }
+
+  async function fetchPriceSlots(fromDate, toDate){
+    // Enumerate calendar dates covering [fromDate, toDate] (both local)
+    // and fetch each. Missing days are skipped (Promise.allSettled), dedup
+    // by slot.start, then sort and filter to the requested range.
+    const dates = [];
+    const cursor = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+    const endExclusive = new Date(toDate.getFullYear(), toDate.getMonth(), toDate.getDate() + 1);
+    while (cursor < endExclusive){
+      dates.push(new Date(cursor));
+      cursor.setDate(cursor.getDate() + 1);
+    }
+    const pages = await Promise.allSettled(dates.map(fetchPricesForDate));
+    const seen = new Set();
+    const all = [];
+    for (const r of pages){
+      if (r.status !== 'fulfilled') continue;
+      for (const s of r.value){
+        const k = s.start.getTime();
+        if (seen.has(k)) continue;
+        seen.add(k);
+        all.push(s);
+      }
+    }
+    all.sort((a,b) => a.start - b.start);
+    return all.filter(s => s.end > fromDate && s.start < toDate);
+  }
+
+  async function fetchOptimalWindow(durationHours, deadline){
+    const params = new URLSearchParams({
+      durationHours: String(durationHours),
+      deadline: deadline.toISOString(),
+      usageType: 'electricity'
+    });
+    const resp = await fetch(`/optimal-window?${params.toString()}`);
+    const body = await resp.json().catch(() => ({}));
+    if (!resp.ok){
+      const err = new Error(body.error || `HTTP ${resp.status}`);
+      err.body = body;
+      err.status = resp.status;
+      throw err;
+    }
+    return body;
+  }
+
+  /* Group quarter-hour slots into hourly averages (for display) */
+  function groupHourly(slots){
+    const hours = [];
+    let cur = null;
+    for (const s of slots){
+      const hk = `${s.start.getFullYear()}-${s.start.getMonth()}-${s.start.getDate()}-${s.start.getHours()}`;
+      if (!cur || cur.key !== hk){
+        cur = { key: hk, start: new Date(s.start.getFullYear(), s.start.getMonth(), s.start.getDate(), s.start.getHours()), end: null, slots: [], avg: 0 };
+        hours.push(cur);
+      }
+      cur.slots.push(s);
+      cur.end = s.end;
+    }
+    for (const h of hours){
+      h.avg = h.slots.reduce((a,b)=>a+b.price,0) / h.slots.length;
+    }
+    return hours;
+  }
+
+  /* ---------- Init form ---------- */
+  const nowPriceEl = $('#now-price');
+  let todaySlotsCache = null;      // cached list of today's slots (used by now-chip)
+  let todayCacheFetchedAt = 0;     // epoch ms; refetched when stale
+
+  async function refreshTodaySlots(){
+    try {
+      todaySlotsCache = await fetchPricesForDate(new Date());
+      todayCacheFetchedAt = Date.now();
+    } catch(e){
+      todaySlotsCache = null;
+      console.warn('refreshTodaySlots:', e.message);
+    }
+  }
+  function currentSlotPrice(){
+    if (!todaySlotsCache) return null;
+    const now = new Date();
+    const s = todaySlotsCache.find(x => x.start <= now && now < x.end);
+    return s ? s.price : null;
+  }
+  async function updateNowPrice(){
+    // Refresh cache at most every 5 min; then pick the current slot locally.
+    if (!todaySlotsCache || Date.now() - todayCacheFetchedAt > 5*60*1000){
+      await refreshTodaySlots();
+    }
+    const p = currentSlotPrice();
+    nowPriceEl.textContent = (p === null) ? '€ —' : `€ ${p.toFixed(4)}`;
+  }
+  updateNowPrice();
+  setInterval(updateNowPrice, 30000);
+
+  const deadlineEl = $('#deadline');
+  const deadlineHuman = $('#deadline-human');
+  // Default: tomorrow 07:00
+  (function(){
+    const t = new Date();
+    const tmr = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1, 7, 0, 0, 0);
+    deadlineEl.value = toLocalInputValue(tmr);
+    updateDeadlineHint();
+  })();
+
+  function updateDeadlineHint(){
+    try {
+      const d = parseLocalInput(deadlineEl.value);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const tmr = new Date(today.getTime() + 86400000);
+      const dd = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      let dayStr;
+      if (dd.getTime() === today.getTime()) dayStr = 'Vandaag';
+      else if (dd.getTime() === tmr.getTime()) dayStr = 'Morgen';
+      else dayStr = fmtDateShort(d);
+      deadlineHuman.textContent = `${dayStr} ${fmtTime(d)}`;
+    } catch(e){ deadlineHuman.textContent = ''; }
+  }
+  deadlineEl.addEventListener('input', updateDeadlineHint);
+  deadlineEl.addEventListener('change', updateDeadlineHint);
+
+  /* Duration stepper */
+  const durationEl = $('#duration');
+  $('#dur-minus').addEventListener('click', ()=>{
+    const v = Math.max(0.25, parseFloat(durationEl.value || 0) - 0.25);
+    durationEl.value = v.toFixed(2).replace(/\.?0+$/,'');
+    if (!durationEl.value) durationEl.value = '0.25';
+  });
+  $('#dur-plus').addEventListener('click', ()=>{
+    const v = Math.min(24, parseFloat(durationEl.value || 0) + 0.25);
+    durationEl.value = v.toFixed(2).replace(/\.?0+$/,'');
+  });
+
+  /* Presets */
+  $$('.preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.preset').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const hrs = parseFloat(btn.dataset.hours);
+      durationEl.value = hrs.toFixed(2).replace(/\.?0+$/,'');
+    });
+  });
+
+  /* Source toggle (visual only — gas disabled) */
+  const srcBtns = $$('#source-toggle button');
+  const srcSlider = $('#source-slider');
+  function positionSlider(){
+    const active = srcBtns.find(b => b.classList.contains('active'));
+    if (!active) return;
+    const parent = active.parentElement;
+    const rect = active.getBoundingClientRect();
+    const pRect = parent.getBoundingClientRect();
+    srcSlider.style.width = `${rect.width}px`;
+    srcSlider.style.transform = `translateX(${rect.left - pRect.left - 4}px)`;
+  }
+  srcBtns.forEach(b => {
+    b.addEventListener('click', () => {
+      if (b.disabled) return;
+      srcBtns.forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      positionSlider();
+    });
+  });
+  window.addEventListener('load', positionSlider);
+  window.addEventListener('resize', positionSlider);
+  requestAnimationFrame(positionSlider);
+
+  /* ---------- Submit ---------- */
+  const resultCard = $('#result-card');
+  const chartCard = $('#chart-card');
+  const rStart = $('#r-start');
+  const rEnd = $('#r-end');
+  const rHuman = $('#r-human');
+  const rAvg = $('#r-avg');
+  const rSavings = $('#r-savings');
+  const rSavingsSub = $('#r-savings-sub');
+  const chartRangeEl = $('#chart-range');
+
+  function animateCount(el, fromVal, toVal, formatter, durationMs = 700){
+    const start = performance.now();
+    function frame(t){
+      const p = Math.min(1, (t - start) / durationMs);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const v = fromVal + (toVal - fromVal) * eased;
+      el.textContent = formatter(v);
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  $('#submit-btn').addEventListener('click', runSearch);
+  $('#control-form').addEventListener('submit', e => { e.preventDefault(); runSearch(); });
+
+  const submitBtn = $('#submit-btn');
+
+  function errorMessage(err){
+    if (!err || !err.body) return err && err.message || 'Onbekende fout';
+    switch (err.body.error){
+      case 'horizon_exceeded':
+        return `Deadline valt buiten de beschikbare prijzen (tot ${err.body.knownUntil || '—'}).`;
+      case 'duration_exceeds_window':
+        return 'Je duur past niet tussen nu en je deadline.';
+      case 'invalid_duration':
+        return 'Vul een positieve duur in.';
+      case 'invalid_deadline':
+        return 'Die deadline kan niet (ligt in het verleden of ongeldig formaat).';
+      case 'upstream_unavailable':
+        return 'EnergyZero is even onbereikbaar — probeer zo opnieuw.';
+      default:
+        return err.body.message || err.message || 'Er ging iets mis.';
+    }
+  }
+
+  async function runSearch(){
+    const duration = parseFloat(durationEl.value);
+    if (!duration || duration <= 0) return;
+    let deadline;
+    try { deadline = parseLocalInput(deadlineEl.value); } catch(e){ return; }
+
+    const now = new Date();
+    // Earliest start = now (aligned to next 15 min)
+    const from = new Date(now);
+    from.setSeconds(0,0);
+    const alignedMinutes = Math.ceil(from.getMinutes()/15) * 15;
+    from.setMinutes(alignedMinutes, 0, 0);
+
+    if (deadline <= from) {
+      // deadline in het verleden — duw naar minimaal duration uur
+      deadline = new Date(from.getTime() + Math.max(duration, 1) * 3600*1000);
+      deadlineEl.value = toLocalInputValue(deadline);
+      updateDeadlineHint();
+    }
+
+    submitBtn.disabled = true;
+    try {
+      // Parallel: ask backend for the optimal window + pull the full chart data
+      const [windowResp, slots] = await Promise.all([
+        fetchOptimalWindow(duration, deadline),
+        fetchPriceSlots(from, deadline)
+      ]);
+      renderSearchResult(windowResp, slots, from, deadline);
+    } catch(err){
+      console.error(err);
+      resultCard.classList.add('hidden');
+      chartCard.classList.add('hidden');
+      alert(errorMessage(err));
+    } finally {
+      submitBtn.disabled = false;
+    }
+  }
+
+  function renderSearchResult(windowResp, slots, from, deadline){
+    const winStart = new Date(windowResp.startTime);
+    const winEnd   = new Date(windowResp.endTime);
+
+    // Map backend window onto the chart's slot array. Matches by start-time
+    // equality; falls back to the nearest slot if the quarter/hour granularity
+    // doesn't line up (e.g. backend hourly, chart would round to same hour).
+    let bestStartIdx = slots.findIndex(s => s.start.getTime() === winStart.getTime());
+    if (bestStartIdx < 0) {
+      bestStartIdx = slots.findIndex(s => s.start >= winStart);
+      if (bestStartIdx < 0) bestStartIdx = 0;
+    }
+    let bestEndIdx = slots.findIndex(s => s.end.getTime() >= winEnd.getTime());
+    if (bestEndIdx < 0) bestEndIdx = slots.length;
+    else bestEndIdx += 1;
+
+    const result = {
+      bestStartIdx,
+      bestEndIdx,
+      bestAvg: Number(windowResp.averagePrice),
+      worstAvg: Number(windowResp.worstAveragePrice),
+      slotsNeeded: bestEndIdx - bestStartIdx
+    };
+
+    // Update result card
+    resultCard.classList.remove('hidden');
+    chartCard.classList.remove('hidden');
+    resultCard.classList.remove('reveal'); void resultCard.offsetWidth; resultCard.classList.add('reveal');
+    chartCard.classList.remove('reveal'); void chartCard.offsetWidth; chartCard.classList.add('reveal');
+
+    rStart.textContent = fmtTime(winStart);
+    rEnd.textContent = fmtTime(winEnd);
+    rHuman.textContent = relDayPhrase(winStart, winEnd);
+
+    const prevAvg = parseFloat(rAvg.textContent) || 0;
+    animateCount(rAvg, prevAvg, result.bestAvg, v => v.toFixed(4));
+
+    const savingsPct = Number(windowResp.savingsVsWorst);
+    const prevPct = parseFloat(rSavings.textContent) || 0;
+    animateCount(rSavings, prevPct/100 || 0, savingsPct, v => `−${Math.round(v*100)}%`);
+
+    const saveCentsPerKwh = (result.worstAvg - result.bestAvg) * 100;
+    rSavingsSub.innerHTML = `Scheelt <b>${saveCentsPerKwh.toFixed(1)} ct/kWh</b> vs. het duurste venster van deze horizon.`;
+
+    chartRangeEl.textContent = `${fmtTime(from)} · ${fmtDateShort(from)} → ${fmtTime(deadline)} · ${fmtDateShort(deadline)}`;
+
+    if (slots.length > 0){
+      renderChart(slots, result, from, deadline);
+    } else {
+      chartCard.classList.add('hidden');
+    }
+  }
+
+  /* ---------- Chart ---------- */
+  const chartSvg = $('#chart-svg');
+  const tooltip = $('#tooltip');
+  const chartWrap = $('#chart-wrap');
+
+  function priceColor(price, minP, maxP){
+    if (maxP === minP) return '#5EEAD4';
+    const t = (price - minP) / (maxP - minP);
+    // mint -> cool -> warm -> hot
+    const stops = [
+      {t: 0,    c: [94, 234, 212]},   // mint
+      {t: 0.45, c: [122, 210, 245]},  // cool
+      {t: 0.72, c: [255, 165, 106]},  // warm
+      {t: 1,    c: [255, 106, 85]}    // hot
+    ];
+    let a = stops[0], b = stops[stops.length-1];
+    for (let i=0; i<stops.length-1; i++){
+      if (t >= stops[i].t && t <= stops[i+1].t){ a = stops[i]; b = stops[i+1]; break; }
+    }
+    const k = b.t === a.t ? 0 : (t - a.t)/(b.t - a.t);
+    const r = Math.round(a.c[0] + (b.c[0]-a.c[0])*k);
+    const g = Math.round(a.c[1] + (b.c[1]-a.c[1])*k);
+    const bl = Math.round(a.c[2] + (b.c[2]-a.c[2])*k);
+    return `rgb(${r},${g},${bl})`;
+  }
+
+  function renderChart(slots, result, from, deadline){
+    const hours = groupHourly(slots);
+    if (!hours.length) { chartSvg.innerHTML = ''; return; }
+
+    const W = 900, H = 260;
+    const padL = 44, padR = 12, padT = 18, padB = 30;
+    const innerW = W - padL - padR;
+    const innerH = H - padT - padB;
+
+    const prices = hours.map(h => h.avg);
+    const minP = Math.min(...prices);
+    const maxP = Math.max(...prices);
+    const yMax = Math.max(maxP * 1.08, 0.02);
+    const yMin = Math.min(0, minP);
+
+    const n = hours.length;
+    const gap = Math.max(1, innerW / n * 0.12);
+    const barW = (innerW / n) - gap;
+
+    function xFor(i){ return padL + i * (innerW / n) + gap/2; }
+    function yFor(p){ return padT + innerH - ((p - yMin) / (yMax - yMin)) * innerH; }
+    const zeroY = yFor(0);
+    const hasNegative = minP < 0;
+
+    // Build SVG
+    let svg = '';
+
+    // Y grid
+    const gridSteps = 4;
+    svg += `<g class="y-grid">`;
+    for (let i=0; i<=gridSteps; i++){
+      const p = yMin + (yMax - yMin) * (i/gridSteps);
+      const y = yFor(p);
+      svg += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}"/>`;
+      svg += `<text class="axis-label" x="${padL - 6}" y="${y + 3.5}" text-anchor="end">€${p.toFixed(2)}</text>`;
+    }
+    svg += `</g>`;
+
+    // Emphasised zero baseline when there are negative prices — bars grow
+    // up from this line for positive prices and down for negative ones.
+    if (hasNegative) {
+      svg += `<line x1="${padL}" x2="${W - padR}" y1="${zeroY}" y2="${zeroY}"
+        stroke="rgba(230,236,246,0.35)" stroke-width="1" stroke-dasharray="3 3"/>`;
+      svg += `<text class="axis-label" x="${padL - 6}" y="${zeroY + 3.5}"
+        text-anchor="end" fill="#8A94AD">€0.00</text>`;
+    }
+
+    // Bars — grow from the zero line outward, so negative prices are
+    // clearly drawn below y=0 instead of getting clamped to an invisible stub.
+    hours.forEach((h, i) => {
+      const x = xFor(i);
+      const y = yFor(h.avg);
+      const isNeg = h.avg < 0;
+      const barY = isNeg ? zeroY : y;
+      const barH = Math.max(1, isNeg ? (y - zeroY) : (zeroY - y));
+      const color = priceColor(h.avg, minP, maxP);
+      const delay = (i / n) * 350;
+      // Check if this hour is inside the chosen window
+      const hourStartIdx = slots.findIndex(s => s.start.getTime() === h.start.getTime());
+      const hourEndIdx = hourStartIdx + h.slots.length;
+      const insideWindow = hourStartIdx < result.bestEndIdx && hourEndIdx > result.bestStartIdx;
+      // transform-origin flips so the bar grows outward from the zero line.
+      const origin = isNeg ? 'center top' : 'center bottom';
+      svg += `<rect class="bar" data-idx="${i}"
+        x="${x}" y="${barY}" width="${barW}" height="${barH}"
+        rx="2" ry="2"
+        fill="url(#grad-${i})"
+        style="animation-delay:${delay}ms; transform-origin: ${origin};"
+        opacity="${insideWindow ? 1 : 0.78}"
+      />`;
+      // Gradient: strong colour at the extreme end, fading toward zero.
+      // Positive bar: fade at bottom (zero side), full colour at top (price).
+      // Negative bar: fade at top (zero side), full colour at bottom (price).
+      const y1 = isNeg ? 0 : 1;
+      const y2 = isNeg ? 1 : 0;
+      svg += `<defs><linearGradient id="grad-${i}" x1="0" y1="${y1}" x2="0" y2="${y2}">
+        <stop offset="0%" stop-color="${color}" stop-opacity="0.55"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="1"/>
+      </linearGradient></defs>`;
+    });
+
+    // X axis labels — every 2h or so
+    const labelEvery = Math.max(1, Math.ceil(n / 12));
+    hours.forEach((h, i) => {
+      if (i % labelEvery !== 0 && i !== n-1) return;
+      const x = xFor(i) + barW/2;
+      const y = padT + innerH + 16;
+      svg += `<text class="axis-label" x="${x}" y="${y}" text-anchor="middle">${pad(h.start.getHours())}:00</text>`;
+    });
+
+    // Window overlay — spans exact quarter-hour bounds mapped to hours
+    // Find x range based on slot-precise position
+    const totalSlots = slots.length;
+    const slotW = innerW / totalSlots;
+    const winX1 = padL + result.bestStartIdx * slotW;
+    const winX2 = padL + result.bestEndIdx * slotW;
+    // Bracket y: just above highest bar in window or chart top
+    const topY = padT - 6;
+    const bottomY = padT + innerH + 4;
+
+    svg += `<rect class="window-overlay" id="win-overlay"
+      x="${winX1}" y="${padT - 4}" width="${winX2 - winX1}" height="${innerH + 8}"
+      rx="6" ry="6"/>`;
+
+    // Bracket — a horizontal tick with small serifs
+    svg += `<path class="window-bracket" id="win-bracket"
+      d="M ${winX1} ${topY + 8} L ${winX1} ${topY} L ${winX2} ${topY} L ${winX2} ${topY + 8}"/>`;
+
+    // Label above bracket
+    const midX = (winX1 + winX2)/2;
+    svg += `<text x="${midX}" y="${topY - 4}" text-anchor="middle"
+      fill="#5EEAD4" font-family="Geist Mono, monospace" font-size="10.5" font-weight="500" letter-spacing="0.04em">
+      GOEDKOOPSTE VENSTER
+    </text>`;
+
+    chartSvg.innerHTML = svg;
+
+    // Animate the overlay from center to actual position
+    const overlay = $('#win-overlay');
+    const bracket = $('#win-bracket');
+    if (overlay && bracket){
+      const midCenter = padL + innerW/2;
+      overlay.setAttribute('x', midCenter - 2);
+      overlay.setAttribute('width', 4);
+      bracket.setAttribute('d', `M ${midCenter} ${topY + 8} L ${midCenter} ${topY} L ${midCenter} ${topY} L ${midCenter} ${topY + 8}`);
+      // Force reflow then transition
+      void overlay.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        overlay.setAttribute('x', winX1);
+        overlay.setAttribute('width', winX2 - winX1);
+        bracket.setAttribute('d', `M ${winX1} ${topY + 8} L ${winX1} ${topY} L ${winX2} ${topY} L ${winX2} ${topY + 8}`);
+      });
+    }
+
+    // Hover tooltips per hour
+    $$('.bar').forEach(bar => {
+      bar.addEventListener('mousemove', (e) => {
+        const idx = parseInt(bar.dataset.idx);
+        const h = hours[idx];
+        const wrapRect = chartWrap.getBoundingClientRect();
+        tooltip.style.left = (e.clientX - wrapRect.left) + 'px';
+        tooltip.style.top = (e.clientY - wrapRect.top - 10) + 'px';
+        const qDetail = h.slots.map(s => `${pad(s.start.getMinutes())}: € ${s.price.toFixed(4)}`).join(' · ');
+        tooltip.innerHTML = `
+          <div class="t-label">${pad(h.start.getHours())}:00 – ${pad((h.start.getHours()+1)%24)}:00</div>
+          <div>€ ${h.avg.toFixed(4)} /kWh</div>
+          <div class="t-slots">${qDetail}</div>
+        `;
+        tooltip.classList.add('show');
+      });
+      bar.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
+    });
+  }
+
+})();
+</script>
+</body>
+</html>
